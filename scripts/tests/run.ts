@@ -9,6 +9,7 @@ import { forecast, etaRange } from "../../src/forecast";
 import { weeklyReport } from "../../src/report";
 import { Engine } from "../../src/data/engine";
 import { fetchRepo } from "../../src/data/sources";
+import { starOnLoad, starChanged } from "../../src/star";
 // @ts-expect-error -- plain JS test stub
 import { requests } from "obsidian";
 
@@ -689,6 +690,18 @@ if (real && existsSync(real)) {
     console.log("    readings:", n, "· plugins:", Object.keys(s.series).join(", "), "· latest:", Object.keys(s.series).map((id) => `${id} ${m.latest(id)?.downloads}`).join(", "));
   });
 }
+
+test("the star and coffee window comes once per new version", () => {
+  const first = starOnLoad(undefined, false, '1.0.0');
+  assert.ok(!first.pending, 'a fresh install is never asked');
+  const next = starOnLoad(first, true, '1.1.0');
+  assert.equal(next.pending, true);
+  const shown = { ...next, pending: false, asked: true };
+  assert.ok(!starOnLoad(shown, true, '1.1.0').pending, 'once per version');
+  assert.equal(starOnLoad(shown, true, '1.2.0').pending, true, 'again after the next update');
+  assert.equal(starOnLoad({ seen: '1.0.0', asked: true, round: 2, starred: true }, true, '1.1.0').pending, true, 'people who saw the old window too');
+  assert.equal(starChanged(shown, { ...shown, starred: true }), true);
+});
 
 for (const [name, fn] of tests) {
   try { await fn(); passed++; console.log("  ✓ " + name); }
