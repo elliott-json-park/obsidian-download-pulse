@@ -7,6 +7,8 @@ export class Events {
   offref(ref) { this._ev[ref.name] = (this._ev[ref.name] ?? []).filter((f) => f !== ref.fn); }
   trigger(name, ...a) { for (const f of [...(this._ev[name] ?? [])]) f(...a); }
 }
+export class Modal {}
+export const setIcon = () => {};
 export const Platform = { isMobile: false };
 export const getLanguage = () => "en";
 
